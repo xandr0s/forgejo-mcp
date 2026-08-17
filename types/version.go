@@ -6,4 +6,6 @@
 
 package types
 
-const VERSION = "dev-test"
+// Схема версий форка — см. FORK.md. Ведущая "v" обязательна: cmd/lib.go
+// отдаёт в MCP-хендшейк VERSION[1:], и без неё версия едет обрезанной.
+const VERSION = "v0.0.8-flant.1"
