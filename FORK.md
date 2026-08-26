@@ -12,7 +12,7 @@
 v<следующая апстримовая патч-версия>-flant.<n>
 ```
 
-Сейчас — `v0.0.8-flant.1`: апстрим на `v0.0.7`, мы идём впереди него и ещё не
+Сейчас — `v0.0.8-flant.2`: апстрим на `v0.0.7`, мы идём впереди него и ещё не
 являемся его `v0.0.8`.
 
 **Почему не `+flant.<n>`, как в форке `disciplined-agentic-engineering`.** Там
@@ -40,6 +40,9 @@ Go-модули запрещают build metadata в версиях (единс�
 | `list_action_run_jobs`, `get_action_job_logs`, `dispatch_workflow` | `851d9eb`, `78f9934` | [PR #17](https://github.com/raohwork/forgejo-mcp/pull/17) — открыт |
 | `create_repository` | `2b7e683` | [PR #18](https://github.com/raohwork/forgejo-mcp/pull/18) — открыт |
 | Справка `--help`: строка про `create_pull_request` | `fcc4ce0` | [PR #16](https://github.com/raohwork/forgejo-mcp/pull/16) — открыт |
+| ID метки в markdown-выводе | `174afdd` | [PR #11](https://github.com/raohwork/forgejo-mcp/pull/11) от 7sorium — то же самое, открыт с 28.05.2026; свой PR не заводить |
+| URL задачи и именованные колонки в списке задач | `0e73b40` | не предлагали |
+| `patch_issue_body` | `62334d6` | не предлагали |
 | Справка `--help`: строки про наши тулы | `fcc4ce0` | уехало внутри #17 и #18 |
 | Версия по схеме форка | `fcc4ce0` | не пойдёт (наша схема) |
 
@@ -47,9 +50,24 @@ Go-модули запрещают build metadata в версиях (единс�
 репозиториями, друг от друга не зависят. Мейнтейнер может взять любой, оба или
 ни одного, и один спорный тул не утащит за собой остальные.
 
+Три последние строки — из одной задачи (гонять issue-трекер программно), но
+разложены по трём коммитам с тем же расчётом: ID метки и URL задачи это
+починка вывода в том же классе, что принятый апстримом `861d234`, а
+`patch_issue_body` — новый тул и отдельный разговор. Предлагать их можно
+порознь.
+
 Как только PR примут — убирать соответствующие строки отсюда, а не тащить
 дальше параллельной копией. Если откажут — записать здесь причину отказа, чтобы
 следующий не пошёл предлагать то же самое повторно.
+
+**Апстрим стоит.** Последний коммит в `master` — 2025-10-28, релиз `v0.0.7`
+того же дня; с тех пор ни одного мержа при десяти открытых PR и шестнадцати
+issue (проверено 2026-08-26). Наши #16, #17 и #18 висят там с августа. Так что
+PR — это не «отдали и выкинули из форка», а «положили в очередь, которую пока
+никто не разбирает»: правку всё равно несём мы, и таблица выше — единственное,
+что о ней знает. `ID метки` — тот же случай с чужой стороны: issue
+[#8](https://github.com/raohwork/forgejo-mcp/issues/8) заведён, PR #11 его
+чинит, оба лежат.
 
 ## Подтянуть апстрим
 
@@ -67,17 +85,40 @@ go build ./... && go vet ./... && go test ./...
 
 ```bash
 go run . --help | sed -n '/Supported operations/,/^$/p'
-strings $(go build -o /dev/stdout . 2>/dev/null || echo forgejo-mcp) | grep -c dispatch_workflow
+strings $(go build -o /dev/stdout . 2>/dev/null || echo forgejo-mcp) | grep -c 'dispatch_workflow\|patch_issue_body'
 ```
 
 И поднять `-flant.<n>` в `types/version.go`.
 
 ## Установка
 
-```bash
-go install git.nas.xsk.in/xandr0s/forgejo-mcp@latest
+`go install` по адресу форка не работает и работать не может: `go.mod`
+объявляет апстримовый путь, а Go требует, чтобы объявленный путь совпадал с
+запрошенным.
+
+```
+go: git.nas.xsk.in/xandr0s/forgejo-mcp@latest: version constraints conflict:
+    module declares its path as: github.com/raohwork/forgejo-mcp
+            but was required as: git.nas.xsk.in/xandr0s/forgejo-mcp
 ```
 
+Переименовать module path — значит переписать импорты во всех файлах и завести
+вечный конфликтный шов с апстримом ради установки одной командой. Не стоит
+того. Ставим сборкой из клона:
+
+```bash
+git clone ssh://git@git.nas.xsk.in:22222/xandr0s/forgejo-mcp.git
+cd forgejo-mcp
+go build -o forgejo-mcp .
+cp ~/.local/bin/forgejo-mcp ~/.local/bin/forgejo-mcp.bak-<старая версия>
+mv forgejo-mcp ~/.local/bin/forgejo-mcp
+```
+
+Именно `mv`, а не `cp` поверх: запись в работающий бинарь ломает его подпись, и
+macOS убивает следующий запуск через `Killed: 9`. Атомарное переименование
+оставляет уже запущенные серверы на старом иноде — они его всё равно держат до
+перезапуска.
+
 Бинарь прописан в `~/.claude.json` (сервер `forgejo`) как
-`~/.local/bin/forgejo-mcp`. После пересборки его надо туда положить и
-перезапустить клиент — MCP-серверы поднимаются на старте.
+`~/.local/bin/forgejo-mcp`. После замены нужен перезапуск клиента — MCP-серверы
+поднимаются на старте.

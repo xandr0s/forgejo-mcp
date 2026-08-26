@@ -24,6 +24,7 @@ func TestIssue_ToMarkdown(t *testing.T) {
 			issue: &Issue{
 				Issue: &forgejo.Issue{
 					Index:     123,
+					HTMLURL:   "https://git.example.com/owner/repo/issues/123",
 					Title:     "Fix login bug",
 					Body:      "The login page crashes when using special characters",
 					State:     "open",
@@ -37,7 +38,7 @@ func TestIssue_ToMarkdown(t *testing.T) {
 					Deadline:  &deadline,
 				},
 			},
-			required: []string{"#123", "Fix login bug", "open", "testuser", "[testuser]", "[bug priority-high]", "v1.0.0", "2024-01-15", "The login page crashes"},
+			required: []string{"#123", "Fix login bug", "open", "https://git.example.com/owner/repo/issues/123", "testuser", "[testuser]", "[bug priority-high]", "v1.0.0", "2024-01-15", "The login page crashes"},
 		},
 		{
 			name:     "nil issue",
@@ -84,8 +85,10 @@ func TestIssueList_ToMarkdown(t *testing.T) {
 					Comments: 0,
 				},
 			},
+			// Named columns: both are optional, so a bare [...] would be
+			// ambiguous and its position shifts with what the issue carries.
 			required: []string{
-				"#123", "Fix login bug", "open", "testuser", "bug", "priority-high", "2024-01-15", "5",
+				"#123", "Fix login bug", "open", "assignees:[testuser]", "labels:[bug priority-high]", "2024-01-15", "5",
 				"#456", "Simple issue", "closed", "0",
 			},
 		},

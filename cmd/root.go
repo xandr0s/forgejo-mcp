@@ -25,7 +25,7 @@ var rootCmd = &cobra.Command{
 for managing Gitea/Forgejo repositories through MCP-compatible clients.
 
 Supported operations:
-  - Issues (create, edit, comment, close, manage attachments, dependencies/blocking)
+  - Issues (create, edit, patch body, comment, close, manage attachments, dependencies/blocking)
   - Labels (list, create, edit, delete)
   - Milestones (list, create, edit, delete)
   - Releases (list, create, edit, delete, manage attachments)
