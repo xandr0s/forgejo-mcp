@@ -7,6 +7,8 @@
 package types
 
 import (
+	"fmt"
+
 	"codeberg.org/mvdkleijn/forgejo-sdk/forgejo/v2"
 )
 
@@ -22,13 +24,17 @@ type Label struct {
 	*forgejo.Label
 }
 
-// ToMarkdown renders a label as a colored badge with name and description
-// Example: **bug** `#ff0000` - Something isn't working
+// ToMarkdown renders a label as a colored badge with ID, name and description
+// Example: **bug** #7 `#ff0000` - Something isn't working
+//
+// The ID is what every label-mutating endpoint takes (add/remove/replace on an
+// issue, edit, delete), so omitting it left those tools unreachable: the name is
+// all the client ever saw, and no endpoint accepts a name.
 func (l *Label) ToMarkdown() string {
 	if l.Label == nil {
 		return "*Invalid label*"
 	}
-	markdown := "**" + l.Name + "**"
+	markdown := fmt.Sprintf("**%s** #%d", l.Name, l.ID)
 	if l.Color != "" {
 		markdown += " `#" + l.Color + "`"
 	}
@@ -47,8 +53,8 @@ type LabelList []*Label
 
 // ToMarkdown renders labels as a bullet list of colored badges
 // Example:
-// - **bug** `#ff0000` - Something isn't working
-// - **enhancement** `#a2eeef` - New feature or request
+// - **bug** #7 `#ff0000` - Something isn't working
+// - **enhancement** #8 `#a2eeef` - New feature or request
 func (ll LabelList) ToMarkdown() string {
 	if len(ll) == 0 {
 		return "*No labels found*"
