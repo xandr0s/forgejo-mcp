@@ -21,8 +21,9 @@ type Issue struct {
 	*forgejo.Issue
 }
 
-// ToMarkdown renders issue with title, state, assignees, labels and basic info
+// ToMarkdown renders issue with title, state, URL, assignees, labels and basic info
 // Example: **#123 Fix login bug** (open)
+// URL: https://git.example.com/owner/repo/issues/123
 // Author: johndoe
 // Assignees: [alice bob]
 // Labels: [bug priority-high]
@@ -35,6 +36,12 @@ func (i *Issue) ToMarkdown() string {
 		return "*Invalid issue*"
 	}
 	markdown := fmt.Sprintf("**#%d %s** (%s)\n", i.Index, i.Title, i.State)
+	// The web URL is the only stable, shareable handle to an issue. Without it
+	// a client has to assemble one from the server address, which no response
+	// carries either.
+	if i.HTMLURL != "" {
+		markdown += "URL: " + i.HTMLURL + "\n"
+	}
 	if i.Poster != nil {
 		markdown += "Author: " + i.Poster.UserName + "\n"
 	}
@@ -98,7 +105,11 @@ type IssueList []*forgejo.Issue
 // ToMarkdown renders issues with essential information for quick scanning
 // Shows: Index, Title, State, Assignees, Labels, Updated time, Comments count
 // Example per issue:
-// #123 Fix login bug (open) | [testuser] | [bug priority-high] | 2024-01-15 | 5 comments
+// #123 Fix login bug (open) | assignees:[testuser] | labels:[bug priority-high] | 2024-01-15 | 5
+//
+// Assignees and labels are named rather than bare brackets: both columns are
+// optional, so an unnamed `[...]` could be either one and the column position
+// shifts with whatever the issue happens to carry.
 func (il IssueList) ToMarkdown() string {
 	if len(il) == 0 {
 		return "*No issues found*"
@@ -119,7 +130,7 @@ func (il IssueList) ToMarkdown() string {
 			for i, assignee := range issue.Assignees {
 				assigneeNames[i] = assignee.UserName
 			}
-			line += " | [" + strings.Join(assigneeNames, " ") + "]"
+			line += " | assignees:[" + strings.Join(assigneeNames, " ") + "]"
 		}
 
 		// Labels
@@ -128,7 +139,7 @@ func (il IssueList) ToMarkdown() string {
 			for i, label := range issue.Labels {
 				labelNames[i] = label.Name
 			}
-			line += " | [" + strings.Join(labelNames, " ") + "]"
+			line += " | labels:[" + strings.Join(labelNames, " ") + "]"
 		}
 
 		// Updated time
