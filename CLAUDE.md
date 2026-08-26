@@ -7,7 +7,7 @@ A Model Context Protocol (MCP) server that enables MCP clients to interact with 
 This project provides MCP integration for managing Forgejo/Gitea repositories through MCP-compatible clients such as Claude Desktop, Continue, and other LLM applications.
 
 ### Supported Operations
-- Issues (create, edit, comment, close)
+- Issues (create, edit, patch body, comment, close)
 - Labels (list, create, edit, delete)
 - Milestones (list, create, edit, delete)
 - Releases (list, create, edit, delete, manage assets)

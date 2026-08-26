@@ -27,6 +27,7 @@ func registerCommands(s *mcp.Server, cl *tools.Client) {
 	tools.Register(s, &issue.GetIssueImpl{Client: cl})
 	tools.Register(s, &issue.CreateIssueImpl{Client: cl})
 	tools.Register(s, &issue.EditIssueImpl{Client: cl})
+	tools.Register(s, &issue.PatchIssueBodyImpl{Client: cl})
 
 	// Issue label tools
 	tools.Register(s, &issue.AddIssueLabelsImpl{Client: cl})
