@@ -92,10 +92,33 @@ strings $(go build -o /dev/stdout . 2>/dev/null || echo forgejo-mcp) | grep -c '
 
 ## Установка
 
-```bash
-go install git.nas.xsk.in/xandr0s/forgejo-mcp@latest
+`go install` по адресу форка не работает и работать не может: `go.mod`
+объявляет апстримовый путь, а Go требует, чтобы объявленный путь совпадал с
+запрошенным.
+
+```
+go: git.nas.xsk.in/xandr0s/forgejo-mcp@latest: version constraints conflict:
+    module declares its path as: github.com/raohwork/forgejo-mcp
+            but was required as: git.nas.xsk.in/xandr0s/forgejo-mcp
 ```
 
+Переименовать module path — значит переписать импорты во всех файлах и завести
+вечный конфликтный шов с апстримом ради установки одной командой. Не стоит
+того. Ставим сборкой из клона:
+
+```bash
+git clone ssh://git@git.nas.xsk.in:22222/xandr0s/forgejo-mcp.git
+cd forgejo-mcp
+go build -o forgejo-mcp .
+cp ~/.local/bin/forgejo-mcp ~/.local/bin/forgejo-mcp.bak-<старая версия>
+mv forgejo-mcp ~/.local/bin/forgejo-mcp
+```
+
+Именно `mv`, а не `cp` поверх: запись в работающий бинарь ломает его подпись, и
+macOS убивает следующий запуск через `Killed: 9`. Атомарное переименование
+оставляет уже запущенные серверы на старом иноде — они его всё равно держат до
+перезапуска.
+
 Бинарь прописан в `~/.claude.json` (сервер `forgejo`) как
-`~/.local/bin/forgejo-mcp`. После пересборки его надо туда положить и
-перезапустить клиент — MCP-серверы поднимаются на старте.
+`~/.local/bin/forgejo-mcp`. После замены нужен перезапуск клиента — MCP-серверы
+поднимаются на старте.
