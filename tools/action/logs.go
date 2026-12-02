@@ -25,14 +25,18 @@ const (
 )
 
 // GetActionJobLogsParams defines the parameters for the get_action_job_logs tool.
+// A job is named either by URL or by owner, repo and job ID.
 type GetActionJobLogsParams struct {
+	// URL is the web UI address of the job page; it replaces owner, repo and job_id.
+	URL string `json:"url,omitempty"`
 	// Owner is the username or organization name that owns the repository.
-	Owner string `json:"owner"`
+	Owner string `json:"owner,omitempty"`
 	// Repo is the name of the repository.
-	Repo string `json:"repo"`
+	Repo string `json:"repo,omitempty"`
 	// JobID is the identifier of the workflow job (see list_action_run_jobs).
-	JobID int64 `json:"job_id"`
-	// Attempt is the 1-based attempt number; 0 means the latest attempt.
+	JobID int64 `json:"job_id,omitempty"`
+	// Attempt is the 1-based attempt number; 0 means the attempt named in URL,
+	// or else the latest attempt.
 	Attempt int64 `json:"attempt,omitempty"`
 	// Tail limits the output to the last N lines of the log.
 	Tail int `json:"tail,omitempty"`
@@ -46,14 +50,14 @@ type GetActionJobLogsImpl struct {
 	Client *tools.Client
 }
 
-// Definition describes the `get_action_job_logs` tool. It requires `owner`,
-// `repo` and `job_id`, and optionally accepts `attempt` and `tail`. It is
-// marked as a safe, read-only operation.
+// Definition describes the `get_action_job_logs` tool. It takes either `url`
+// or `owner`, `repo` and `job_id`, and optionally accepts `attempt` and `tail`.
+// It is marked as a safe, read-only operation.
 func (GetActionJobLogsImpl) Definition() *mcp.Tool {
 	return &mcp.Tool{
 		Name:        "get_action_job_logs",
 		Title:       "Get Action Job Logs",
-		Description: "Download the plaintext logs of a Forgejo Actions job. Get job IDs from list_action_run_jobs. Returns the last 500 lines by default; use `tail` to adjust. Requires a Forgejo version that provides the job logs API.",
+		Description: "Download the plaintext logs of a Forgejo Actions job. Name the job by `url` (the job page link from the web UI, e.g. https://git.example.com/org/repo/actions/runs/992/jobs/3/attempt/1), or by `owner`, `repo` and `job_id` from list_action_run_jobs. Returns the last 500 lines by default; use `tail` to adjust. Requires a Forgejo version that provides the job logs API.",
 		Annotations: &mcp.ToolAnnotations{
 			ReadOnlyHint:   true,
 			IdempotentHint: true,
@@ -61,22 +65,26 @@ func (GetActionJobLogsImpl) Definition() *mcp.Tool {
 		InputSchema: &jsonschema.Schema{
 			Type: "object",
 			Properties: map[string]*jsonschema.Schema{
+				"url": {
+					Type:        "string",
+					Description: "Web UI link to the job page (.../{owner}/{repo}/actions/runs/{run}/jobs/{job}[/attempt/{n}]); replaces owner, repo and job_id",
+				},
 				"owner": {
 					Type:        "string",
-					Description: "Repository owner (username or organization name)",
+					Description: "Repository owner (username or organization name); required without url",
 				},
 				"repo": {
 					Type:        "string",
-					Description: "Repository name",
+					Description: "Repository name; required without url",
 				},
 				"job_id": {
 					Type:        "integer",
-					Description: "ID of the workflow job",
+					Description: "ID of the workflow job; required without url",
 					Minimum:     tools.Float64Ptr(1),
 				},
 				"attempt": {
 					Type:        "integer",
-					Description: "1-based attempt number as reported by list_action_run_jobs (optional, defaults to the latest attempt)",
+					Description: "1-based attempt number as reported by list_action_run_jobs (optional; defaults to the attempt in url, else the latest attempt)",
 					Minimum:     tools.Float64Ptr(1),
 				},
 				"tail": {
@@ -86,7 +94,6 @@ func (GetActionJobLogsImpl) Definition() *mcp.Tool {
 					Maximum:     tools.Float64Ptr(maxLogTailLines),
 				},
 			},
-			Required: []string{"owner", "repo", "job_id"},
 		},
 	}
 }
@@ -98,8 +105,26 @@ func (impl GetActionJobLogsImpl) Handler() mcp.ToolHandlerFor[GetActionJobLogsPa
 	return func(ctx context.Context, req *mcp.CallToolRequest, args GetActionJobLogsParams) (*mcp.CallToolResult, any, error) {
 		p := args
 
+		owner, repo, jobID, attempt := p.Owner, p.Repo, p.JobID, p.Attempt
+		if p.URL != "" {
+			ref, err := parseJobURL(p.URL)
+			if err != nil {
+				return nil, nil, err
+			}
+			job, err := resolveJobRef(impl.Client, ref)
+			if err != nil {
+				return nil, nil, fmt.Errorf("failed to resolve job URL: %w", err)
+			}
+			owner, repo, jobID = ref.Owner, ref.Repo, job.ID
+			if attempt == 0 {
+				attempt = ref.Attempt
+			}
+		} else if owner == "" || repo == "" || jobID <= 0 {
+			return nil, nil, fmt.Errorf("either url, or owner, repo and job_id are required")
+		}
+
 		// Call custom client method
-		logText, err := impl.Client.MyGetActionJobLogs(p.Owner, p.Repo, p.JobID, p.Attempt)
+		logText, err := impl.Client.MyGetActionJobLogs(owner, repo, jobID, attempt)
 		if err != nil {
 			return nil, nil, fmt.Errorf("failed to get job logs (the job may not exist, its log may have expired, or this Forgejo version may not provide the job logs API yet): %w", err)
 		}
@@ -112,7 +137,7 @@ func (impl GetActionJobLogsImpl) Handler() mcp.ToolHandlerFor[GetActionJobLogsPa
 			tail = maxLogTailLines
 		}
 
-		content := formatJobLogs(logText, p.JobID, tail)
+		content := formatJobLogs(logText, jobID, tail)
 
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{

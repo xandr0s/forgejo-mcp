@@ -40,6 +40,29 @@ func (c *Client) MyListActionRunJobs(owner, repo string, runID int64) ([]*types.
 	return result, nil
 }
 
+// MyGetActionRunByNumber finds a workflow run by its per-repository number, the
+// one shown in the web UI (`/actions/runs/{number}`) and in list_action_tasks.
+// The API addresses runs by a global ID, so the number is resolved through the
+// run list filter. Servers that ignore the filter return unrelated runs; the
+// exact match below keeps that from resolving to the wrong run.
+// GET /repos/{owner}/{repo}/actions/runs?run_number={number}
+func (c *Client) MyGetActionRunByNumber(owner, repo string, number int64) (*types.MyActionRun, error) {
+	endpoint := fmt.Sprintf("/api/v1/repos/%s/%s/actions/runs?run_number=%d", owner, repo, number)
+
+	var result types.MyActionRunList
+	if err := c.sendSimpleRequest("GET", endpoint, nil, &result); err != nil {
+		return nil, err
+	}
+
+	for _, run := range result.WorkflowRuns {
+		if run.IndexInRepo == number {
+			return run, nil
+		}
+	}
+
+	return nil, fmt.Errorf("run #%d not found in %s/%s", number, owner, repo)
+}
+
 // MyGetActionJobLogs downloads the plaintext logs of a Forgejo Actions job.
 // Pass attempt > 0 to fetch a specific historical attempt, 0 for the latest.
 // GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs

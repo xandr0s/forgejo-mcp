@@ -38,6 +38,7 @@ Go-модули запрещают build metadata в версиях (единс�
 | Что | Коммиты | Статус в апстриме |
 | --- | --- | --- |
 | `list_action_run_jobs`, `get_action_job_logs`, `dispatch_workflow` | `851d9eb`, `78f9934` | [PR #17](https://github.com/raohwork/forgejo-mcp/pull/17) — открыт |
+| `get_action_job_logs` по ссылке на задание (`url`), `list_action_run_jobs` по номеру запуска (`run_number`) | — | не предлагали; строится на #17 |
 | `create_repository` | `2b7e683` | [PR #18](https://github.com/raohwork/forgejo-mcp/pull/18) — открыт |
 | Справка `--help`: строка про `create_pull_request` | `fcc4ce0` | [PR #16](https://github.com/raohwork/forgejo-mcp/pull/16) — открыт |
 | ID метки в markdown-выводе | `174afdd` | [PR #11](https://github.com/raohwork/forgejo-mcp/pull/11) от 7sorium — то же самое, открыт с 28.05.2026; свой PR не заводить |
