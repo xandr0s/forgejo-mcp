@@ -82,6 +82,21 @@ type MyActionTaskResponse struct {
 	WorkflowRuns []*MyActionTask `json:"workflow_runs"`
 }
 
+// MyActionRun represents a Forgejo Actions workflow run. ID is global and is
+// what the API takes; IndexInRepo is the per-repository number the web UI shows.
+// Used by endpoints:
+// - GET /repos/{owner}/{repo}/actions/runs
+type MyActionRun struct {
+	ID          int64 `json:"id"`
+	IndexInRepo int64 `json:"index_in_repo"`
+}
+
+// MyActionRunList represents the response for listing workflow runs.
+type MyActionRunList struct {
+	TotalCount   int64          `json:"total_count"`
+	WorkflowRuns []*MyActionRun `json:"workflow_runs"`
+}
+
 // MyActionRunJob represents a job of a Forgejo Actions workflow run.
 // Used by endpoints:
 // - GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs
