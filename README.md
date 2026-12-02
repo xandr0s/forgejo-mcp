@@ -141,6 +141,8 @@ The server supports two operational modes:
   ```
 - **Multi-user mode**: If no token is provided, the server requires clients to send an `Authorization: Bearer <token>` header with each request, allowing it to serve multiple users securely.
 
+Streamable HTTP (`/`) closes sessions after 15 minutes without client requests. After an expired session returns HTTP 404, the client must initialize a new session. The legacy SSE endpoint (`/sse`) is unchanged.
+
 #### Client Configuration
 
 For clients that support connecting to a remote MCP server via HTTP, you can add a configuration like this. This example shows how to connect to a server running in multi-user mode:

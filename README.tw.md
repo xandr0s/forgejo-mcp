@@ -141,6 +141,8 @@ docker run -p 8080:8080 -d --rm ronmi/forgejo-mcp http --address :8080 --server 
   ```
 - **多使用者模式**：如果未提供 `--token`，伺服器會要求客戶端在每個請求中發送 `Authorization: Bearer <token>` 標頭，從而安全地為多個使用者提供服務。
 
+Streamable HTTP（`/`）在 15 分鐘內未收到客戶端請求時會關閉工作階段。過期的工作階段會回傳 HTTP 404，客戶端必須初始化新的工作階段。舊版 SSE 端點（`/sse`）不受影響。
+
 #### 客戶端設定
 
 對於支援透過 HTTP 連線到遠端 MCP 伺服器的客戶端，你可以新增如下設定。此範例展示如何連線到以多使用者模式運行的伺服器：
