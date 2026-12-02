@@ -8,12 +8,15 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/raohwork/forgejo-mcp/tools"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
+
+const streamableIdleTimeout = 15 * time.Minute
 
 // httpCmd represents the http command
 var httpCmd = &cobra.Command{
@@ -87,9 +90,7 @@ Example:
 			return createServer(mycl)
 		}
 
-		mux := http.NewServeMux()
-		mux.Handle("/sse", mcp.NewSSEHandler(getServer))
-		mux.Handle("/", mcp.NewStreamableHTTPHandler(getServer, nil))
+		mux := newHTTPMux(getServer, streamableIdleTimeout)
 
 		mode := "single"
 		if !singleMode {
@@ -102,6 +103,13 @@ Example:
 			os.Exit(1)
 		}
 	},
+}
+
+func newHTTPMux(getServer func(*http.Request) *mcp.Server, idleTimeout time.Duration) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.Handle("/sse", mcp.NewSSEHandler(getServer, nil))
+	mux.Handle("/", mcp.NewStreamableHTTPHandler(getServer, &mcp.StreamableHTTPOptions{SessionTimeout: idleTimeout}))
+	return mux
 }
 
 func init() {
