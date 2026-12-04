@@ -1,10 +1,12 @@
 # Форк
 
-Форк `github.com/raohwork/forgejo-mcp` (MPL-2.0) с нашими правками поверх.
-Апстрим — источник истины; всё, что можно отдать туда, отдаём туда.
+Форк [`raohwork/forgejo-mcp`](https://github.com/raohwork/forgejo-mcp) (MPL-2.0)
+с нашими правками поверх. Публичная копия —
+[`xandr0s/forgejo-mcp`](https://github.com/xandr0s/forgejo-mcp), ветка `master`.
 
-`master` = апстрим + наши патчи. Собирать и ставить надо отсюда: апстримовая
-сборка не содержит четырёх тулов, которыми мы пользуемся (см. таблицу ниже).
+`master` = апстрим + все наши патчи. Собирать и ставить надо отсюда: в
+апстримовой сборке и в образе `ronmi/forgejo-mcp` наших тулов нет (см.
+таблицу ниже).
 
 ## Версии
 
@@ -33,53 +35,39 @@ Go-модули запрещают build metadata в версиях (единс�
 отдаёт в MCP-хендшейк `types.VERSION[1:]`, и без неё версия уезжает обрезанной
 (у апстрима там `"dev-test"`, то есть клиент видит `ev-test`).
 
+Тегов форк не ставит: `.forgejo/workflows/release.yml` из апстрима на тег
+собирает и публикует образ под учёткой апстрима. Ставить с `master`.
+
 ## Чем расходимся
 
-| Что | Коммиты | Статус в апстриме |
+| Что | Коммиты | Апстрим |
 | --- | --- | --- |
-| `list_action_run_jobs`, `get_action_job_logs`, `dispatch_workflow` | `851d9eb`, `78f9934` | [PR #17](https://github.com/raohwork/forgejo-mcp/pull/17) — открыт |
-| `get_action_job_logs` по ссылке на задание (`url`), `list_action_run_jobs` по номеру запуска (`run_number`) | — | не предлагали; строится на #17 |
-| `create_repository` | `2b7e683` | [PR #18](https://github.com/raohwork/forgejo-mcp/pull/18) — открыт |
-| Справка `--help`: строка про `create_pull_request` | `fcc4ce0` | [PR #16](https://github.com/raohwork/forgejo-mcp/pull/16) — открыт |
-| ID метки в markdown-выводе | `174afdd` | [PR #11](https://github.com/raohwork/forgejo-mcp/pull/11) от 7sorium — то же самое, открыт с 28.05.2026; свой PR не заводить |
-| URL задачи и именованные колонки в списке задач | `0e73b40` | не предлагали |
-| `patch_issue_body` | `62334d6` | не предлагали |
-| HTTP-сессии закрываются после 15 минут без запросов (утечка памяти в режиме `http`), go-sdk `v0.4.0` → `v1.3.1` | — | не предлагали |
-| Справка `--help`: строки про наши тулы | `fcc4ce0` | уехало внутри #17 и #18 |
+| `list_action_run_jobs`, `get_action_job_logs`, `dispatch_workflow` | `851d9eb`, `78f9934` | [PR #17](https://github.com/raohwork/forgejo-mcp/pull/17), не разобран |
+| `get_action_job_logs` по ссылке на задание (`url`), `list_action_run_jobs` по номеру запуска (`run_number`) | `1df4c3c` | — |
+| `create_repository` | `2b7e683` | [PR #18](https://github.com/raohwork/forgejo-mcp/pull/18), не разобран |
+| Справка `--help`: строка про `create_pull_request` | `fcc4ce0` | [PR #16](https://github.com/raohwork/forgejo-mcp/pull/16), не разобран |
+| ID метки в markdown-выводе | `174afdd` | то же в чужом [PR #11](https://github.com/raohwork/forgejo-mcp/pull/11), не разобран |
+| URL задачи и именованные колонки в списке задач | `0e73b40` | — |
+| `patch_issue_body` | `62334d6` | — |
+| HTTP-сессии закрываются после 15 минут без запросов (утечка памяти в режиме `http`), go-sdk `v0.4.0` → `v1.3.1` | `b59d482` | — |
+| Справка `--help`: строки про наши тулы | `fcc4ce0` | — |
 | Версия по схеме форка | `fcc4ce0` | не пойдёт (наша схема) |
 
-Тулы разложены по двум PR намеренно: #17 — про Actions, #18 — про управление
-репозиториями, друг от друга не зависят. Мейнтейнер может взять любой, оба или
-ни одного, и один спорный тул не утащит за собой остальные.
-
-Три последние строки — из одной задачи (гонять issue-трекер программно), но
-разложены по трём коммитам с тем же расчётом: ID метки и URL задачи это
-починка вывода в том же классе, что принятый апстримом `861d234`, а
-`patch_issue_body` — новый тул и отдельный разговор. Предлагать их можно
-порознь.
-
-Как только PR примут — убирать соответствующие строки отсюда, а не тащить
-дальше параллельной копией. Если откажут — записать здесь причину отказа, чтобы
-следующий не пошёл предлагать то же самое повторно.
-
 **Апстрим стоит.** Последний коммит в `master` — 2025-10-28, релиз `v0.0.7`
-того же дня; с тех пор ни одного мержа при десяти открытых PR и шестнадцати
-issue (проверено 2026-08-26). Наши #16, #17 и #18 висят там с августа. Так что
-PR — это не «отдали и выкинули из форка», а «положили в очередь, которую пока
-никто не разбирает»: правку всё равно несём мы, и таблица выше — единственное,
-что о ней знает. `ID метки` — тот же случай с чужой стороны: issue
-[#8](https://github.com/raohwork/forgejo-mcp/issues/8) заведён, PR #11 его
-чинит, оба лежат.
+того же дня; с тех пор ни одного мержа. Наши #16, #17 и #18 висят там с
+августа 2026, остальное мы туда больше не предлагаем: правки несёт форк, и
+таблица выше — единственное, что о них знает. Если апстрим оживёт и что-то
+примет — убрать строку отсюда при следующем подтягивании.
 
 ## Подтянуть апстрим
 
 Именно мерж, не rebase: ветки опубликованы, force-push запрещён.
 
 ```bash
-git remote add gh https://github.com/raohwork/forgejo-mcp.git
-git fetch gh
+git remote add up https://github.com/raohwork/forgejo-mcp.git
+git fetch up
 git checkout -b chore/merge-upstream-<версия> origin/master
-git merge gh/master
+git merge up/master
 go build ./... && go vet ./... && go test ./...
 ```
 
@@ -94,33 +82,31 @@ strings $(go build -o /dev/stdout . 2>/dev/null || echo forgejo-mcp) | grep -c '
 
 ## Установка
 
-`go install` по адресу форка не работает и работать не может: `go.mod`
-объявляет апстримовый путь, а Go требует, чтобы объявленный путь совпадал с
-запрошенным.
-
-```
-go: git.nas.xsk.in/xandr0s/forgejo-mcp@latest: version constraints conflict:
-    module declares its path as: github.com/raohwork/forgejo-mcp
-            but was required as: git.nas.xsk.in/xandr0s/forgejo-mcp
-```
-
-Переименовать module path — значит переписать импорты во всех файлах и завести
-вечный конфликтный шов с апстримом ради установки одной командой. Не стоит
-того. Ставим сборкой из клона:
+`go install github.com/xandr0s/forgejo-mcp@latest` не работает и работать не
+может: `go.mod` объявляет апстримовый путь `github.com/raohwork/forgejo-mcp`,
+а Go требует, чтобы объявленный путь совпадал с запрошенным. Переименовать
+module path — значит переписать импорты во всех файлах и завести вечный
+конфликтный шов с апстримом. Поэтому ставим сборкой из клона (Go 1.24+):
 
 ```bash
-git clone ssh://git@git.nas.xsk.in:22222/xandr0s/forgejo-mcp.git
+git clone https://github.com/xandr0s/forgejo-mcp.git
 cd forgejo-mcp
 go build -o forgejo-mcp .
-cp ~/.local/bin/forgejo-mcp ~/.local/bin/forgejo-mcp.bak-<старая версия>
 mv forgejo-mcp ~/.local/bin/forgejo-mcp
 ```
 
-Именно `mv`, а не `cp` поверх: запись в работающий бинарь ломает его подпись, и
-macOS убивает следующий запуск через `Killed: 9`. Атомарное переименование
-оставляет уже запущенные серверы на старом иноде — они его всё равно держат до
-перезапуска.
+Без локального Go — та же сборка в контейнере, бинарь под свою ОС:
 
-Бинарь прописан в `~/.claude.json` (сервер `forgejo`) как
-`~/.local/bin/forgejo-mcp`. После замены нужен перезапуск клиента — MCP-серверы
-поднимаются на старте.
+```bash
+docker run --rm -v "$PWD":/src -w /src -e GOOS=darwin -e GOARCH=arm64 \
+  golang:1.24.5 go build -o forgejo-mcp .
+```
+
+**macOS: заменять бинарь через `mv`, а не `cp` поверх.** Запись в существующий
+файл ломает его подпись, и следующий запуск macOS убивает с `Killed: 9`.
+Атомарное переименование оставляет уже запущенные серверы на старом иноде.
+
+Дальше — как в [README](README.md#client-configuration): режим `stdio` с
+`--server` и `--token`, либо общий сервер в режиме `http` (многопользовательский,
+токен в заголовке `Authorization`). MCP-серверы клиент поднимает на старте, так
+что после замены бинаря нужен перезапуск клиента.

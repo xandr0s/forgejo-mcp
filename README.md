@@ -1,5 +1,7 @@
 # Gitea/Forgejo MCP Server
 
+> **Fork.** This is [raohwork/forgejo-mcp](https://github.com/raohwork/forgejo-mcp) plus extra tools and fixes (Actions jobs/logs/dispatch, `create_repository`, `patch_issue_body`, HTTP session expiry, …). What differs, versions and how to install: [FORK.md](FORK.md) (in Russian). Build from this repository — `go install` and the `ronmi/forgejo-mcp` image give you upstream without these changes.
+
 > Turn AI into your code repository management assistant
 
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that enables you to manage Gitea/Forgejo repositories through AI assistants like Claude, Gemini, and Copilot.
