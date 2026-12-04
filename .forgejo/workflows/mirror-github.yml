@@ -1,0 +1,39 @@
+name: mirror-github
+
+# Копия master на GitHub (xandr0s/forgejo-mcp) — витрина для коллег, см. FORK.md.
+# Только перемотка вперёд: разошлись ветки — задание падает, на GitHub ничего
+# не затирается. Ключ — deploy key с записью только в этот репозиторий,
+# закрытая часть в секрете GH_DEPLOY_KEY.
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  mirror:
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push master to GitHub
+        env:
+          GH_DEPLOY_KEY: ${{ secrets.GH_DEPLOY_KEY }}
+        run: |
+          set -eu
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$GH_DEPLOY_KEY" > ~/.ssh/gh_mirror
+          # Ключ хоста из https://api.github.com/meta
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/gh_mirror -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+
+          remote=git@github.com:xandr0s/forgejo-mcp.git
+          git fetch --quiet "$remote" master:refs/remotes/github/master
+          if git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/github/master; then
+            echo "GitHub master already contains $GITHUB_SHA"
+            exit 0
+          fi
+          git push "$remote" "$GITHUB_SHA:refs/heads/master"
