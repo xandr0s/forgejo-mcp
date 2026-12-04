@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - master
+  # Ручной перезапуск: Forgejo не умеет повторять запуск через API.
+  workflow_dispatch:
 
 jobs:
   test:
