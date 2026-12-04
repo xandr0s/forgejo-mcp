@@ -8,7 +8,7 @@ on:
 jobs:
   test:
     name: Run Unit Tests
-    runs-on: any
+    runs-on: docker
 
     steps:
     - name: Checkout code
