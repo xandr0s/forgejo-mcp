@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/raohwork/forgejo-mcp/tools"
@@ -16,17 +15,14 @@ import (
 	"github.com/spf13/viper"
 )
 
-const streamableIdleTimeout = 15 * time.Minute
-
 // httpCmd represents the http command
 var httpCmd = &cobra.Command{
 	Use:   "http",
-	Short: "Run MCP server in SSE mode",
-	Long: `Run the Forgejo MCP server with an HTTP interface.
+	Short: "Run MCP server over stateless Streamable HTTP",
+	Long: `Run the Forgejo MCP server with a stateless Streamable HTTP interface.
 
-This command starts a web server that allows MCP clients to connect over HTTP.
-It supports both Server-Sent Events (SSE) on the /sse endpoint and a standard
-request/response model on the / endpoint.
+This command starts an HTTP server that handles MCP JSON-RPC requests on / (and any subpath such as /mcp)
+with plain JSON responses and no SSE streams or server-side sessions.
 
 The server can operate in two modes:
   - Single-user mode: When a --token is provided at startup, all operations
@@ -90,7 +86,7 @@ Example:
 			return createServer(mycl)
 		}
 
-		mux := newHTTPMux(getServer, streamableIdleTimeout)
+		mux := newHTTPMux(getServer)
 
 		mode := "single"
 		if !singleMode {
@@ -105,10 +101,12 @@ Example:
 	},
 }
 
-func newHTTPMux(getServer func(*http.Request) *mcp.Server, idleTimeout time.Duration) *http.ServeMux {
+func newHTTPMux(getServer func(*http.Request) *mcp.Server) *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.Handle("/sse", mcp.NewSSEHandler(getServer, nil))
-	mux.Handle("/", mcp.NewStreamableHTTPHandler(getServer, &mcp.StreamableHTTPOptions{SessionTimeout: idleTimeout}))
+	mux.Handle("/", mcp.NewStreamableHTTPHandler(getServer, &mcp.StreamableHTTPOptions{
+		Stateless:    true,
+		JSONResponse: true,
+	}))
 	return mux
 }
 
