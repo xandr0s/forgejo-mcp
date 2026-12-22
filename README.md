@@ -45,7 +45,7 @@ Then this tool is made for you!
 
 For STDIO mode, you can skip to **Usage** section.
 
-For SSE/Streamable HTTP mode, you should run `forgejo-mcp` as server before configuring your MCP client.
+For Streamable HTTP mode, you should run `forgejo-mcp` as server before configuring your MCP client.
 
 ```bash
 docker run -p 8080:8080 -e FORGEJOMCP_TOKEN="my-forgejo-api-token" ronmi/forgejo-mcp http --address :8080 --server https://git.example.com
@@ -143,7 +143,7 @@ The server supports two operational modes:
   ```
 - **Multi-user mode**: If no token is provided, the server requires clients to send an `Authorization: Bearer <token>` header with each request, allowing it to serve multiple users securely.
 
-Streamable HTTP (`/`) closes sessions after 15 minutes without client requests. After an expired session returns HTTP 404, the client must initialize a new session. The legacy SSE endpoint (`/sse`) is unchanged.
+Streamable HTTP (`/` and `/mcp`) runs in stateless JSON mode (`application/json`, no SSE streams or server-side sessions). `GET` requests return HTTP 405 (`Allow: POST`), so clients do not open idle SSE streams and survive server restarts without re-initializing.
 
 #### Client Configuration
 
@@ -153,24 +153,8 @@ For clients that support connecting to a remote MCP server via HTTP, you can add
 {
   "mcpServers": {
     "forgejo-remote": {
-      "type": "sse",
-      "url": "http://localhost:8080/sse",
-      "headers": {
-        "Authorization": "Bearer your_token"
-      }
-    }
-  }
-}
-```
-
-or `http` type (for Streamable HTTP, use different path in URL)
-
-```json
-{
-  "mcpServers": {
-    "forgejo-remote": {
       "type": "http",
-      "url": "http://localhost:8080/",
+      "url": "http://localhost:8080/mcp",
       "headers": {
         "Authorization": "Bearer your_token"
       }

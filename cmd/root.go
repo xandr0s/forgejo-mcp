@@ -36,7 +36,7 @@ Supported operations:
 
 Available transport modes:
   - stdio: Standard input/output (best for local integration)
-  - http: HTTP server with SSE and Streamable HTTP support (best for web apps and remote access)
+  - http: Stateless Streamable HTTP server with JSON responses (no SSE)
 
 Configure your Forgejo instance:
   forgejo-mcp [mode] --server https://git.example.com --token your_token

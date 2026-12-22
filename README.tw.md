@@ -43,7 +43,7 @@
 
 對於 STDIO 模式，你可以直接跳到 **使用方式** 部分。
 
-對於 SSE/Streamable HTTP 模式，你應該在設定 MCP 客戶端之前先執行 `forgejo-mcp` 作為伺服器。
+對於 Streamable HTTP 模式，你應該在設定 MCP 客戶端之前先執行 `forgejo-mcp` 作為伺服器。
 
 ```bash
 docker run -p 8080:8080 -e FORGEJOMCP_TOKEN="my-forgejo-api-token" ronmi/forgejo-mcp http --address :8080 --server https://git.example.com
@@ -141,7 +141,7 @@ docker run -p 8080:8080 -d --rm ronmi/forgejo-mcp http --address :8080 --server 
   ```
 - **多使用者模式**：如果未提供 `--token`，伺服器會要求客戶端在每個請求中發送 `Authorization: Bearer <token>` 標頭，從而安全地為多個使用者提供服務。
 
-Streamable HTTP（`/`）在 15 分鐘內未收到客戶端請求時會關閉工作階段。過期的工作階段會回傳 HTTP 404，客戶端必須初始化新的工作階段。舊版 SSE 端點（`/sse`）不受影響。
+Streamable HTTP（`/` 與 `/mcp`）以無狀態 JSON 模式運作（`application/json`，不使用 SSE 串流或伺服器端工作階段）。`GET` 請求會回傳 HTTP 405（`Allow: POST`），客戶端不會維持閒置 SSE 連線，伺服器重啟後也不會出現工作階段失效。
 
 #### 客戶端設定
 
@@ -151,24 +151,8 @@ Streamable HTTP（`/`）在 15 分鐘內未收到客戶端請求時會關閉工�
 {
   "mcpServers": {
     "forgejo-remote": {
-      "type": "sse",
-      "url": "http://localhost:8080/sse",
-      "headers": {
-        "Authorization": "Bearer your_token"
-      }
-    }
-  }
-}
-```
-
-或 `http` 類型（適用於 Streamable HTTP，使用不同的 URL 路徑）
-
-```json
-{
-  "mcpServers": {
-    "forgejo-remote": {
       "type": "http",
-      "url": "http://localhost:8080/",
+      "url": "http://localhost:8080/mcp",
       "headers": {
         "Authorization": "Bearer your_token"
       }
