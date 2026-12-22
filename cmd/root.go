@@ -29,7 +29,7 @@ Supported operations:
   - Labels (list, create, edit, delete)
   - Milestones (list, create, edit, delete)
   - Releases (list, create, edit, delete, manage attachments)
-  - Pull requests (list, view, create)
+  - Pull requests (list, view, create, merge)
   - Repository search, listing and creation
   - Wiki pages (create, edit, delete, list)
   - Forgejo Actions (list tasks, list run jobs, fetch job logs, dispatch workflows)

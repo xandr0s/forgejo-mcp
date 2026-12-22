@@ -82,6 +82,7 @@ func registerCommands(s *mcp.Server, cl *tools.Client) {
 	tools.Register(s, &pullreq.ListPullRequestsImpl{Client: cl})
 	tools.Register(s, &pullreq.GetPullRequestImpl{Client: cl})
 	tools.Register(s, &pullreq.CreatePullRequestImpl{Client: cl})
+	tools.Register(s, &pullreq.MergePullRequestImpl{Client: cl})
 
 	// Repository tools
 	tools.Register(s, &repo.SearchRepositoriesImpl{Client: cl})
